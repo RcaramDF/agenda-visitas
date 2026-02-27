@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Editar Formulário{% endblock %}
+{% block content %}
+<h3>Editar formulário #{{ formulario.id }}</h3>
+<form method="post" id="formBuilder">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="campos_json" id="campos_json">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Nome</label><input class="form-control" name="nome" value="{{ formulario.nome }}" required></div>
+    <div class="col-md-3"><label class="form-label">Versão</label><input class="form-control" name="versao" value="{{ formulario.versao }}"></div>
+    <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="status" {% if formulario.status %}checked{% endif %}><label class="form-check-label">Ativo</label></div></div>
+    <div class="col-12"><label class="form-label">Descrição</label><textarea class="form-control" name="descricao">{{ formulario.descricao }}</textarea></div>
+  </div>
+  <hr>
+  <h5>Campos dinâmicos</h5>
+  <div id="fields"></div>
+  <button type="button" class="btn btn-outline-secondary my-2" onclick="addField()">Adicionar Campo</button>
+  <div><button class="btn btn-success" type="submit">Atualizar</button></div>
+</form>
+<script>
+const tipos = {{ tipos|tojson }};
+let fields = {{ formulario.campos|map(attribute='__dict__')|list|tojson }}.map(f => ({
+  label: f.label || '', tipo: f.tipo || tipos[0], obrigatorio: !!f.obrigatorio, ordem: f.ordem || 0, opcoes_json: f.opcoes_json || '[]'
+}));
+function addField(existing=null){ const field = existing || {label:'', tipo: tipos[0], obrigatorio:false, ordem: fields.length, opcoes_json:'[]'}; fields.push(field); render(); }
+function render(){
+  const wrap = document.getElementById('fields'); wrap.innerHTML='';
+  fields.forEach((f,idx)=>{
+    wrap.innerHTML += `<div class='card p-3 mb-2'><div class='row g-2'>
+      <div class='col-md-3'><input class='form-control' value='${f.label}' onchange='fields[${idx}].label=this.value'></div>
+      <div class='col-md-2'><select class='form-select' onchange='fields[${idx}].tipo=this.value'>${tipos.map(t=>`<option ${t===f.tipo?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class='col-md-2'><input class='form-control' type='number' value='${f.ordem}' onchange='fields[${idx}].ordem=parseInt(this.value||0)'></div>
+      <div class='col-md-3'><input class='form-control' value='${f.opcoes_json||""}' onchange='fields[${idx}].opcoes_json=this.value'></div>
+      <div class='col-md-1 form-check'><input class='form-check-input' type='checkbox' ${f.obrigatorio?'checked':''} onchange='fields[${idx}].obrigatorio=this.checked'></div>
+      <div class='col-md-1'><button type='button' class='btn btn-sm btn-danger' onclick='removeField(${idx})'>X</button></div></div></div>`;
+  });
+}
+function removeField(i){fields.splice(i,1);render();}
+document.getElementById('formBuilder').addEventListener('submit', ()=>{document.getElementById('campos_json').value = JSON.stringify(fields);});
+render();
+</script>
+{% endblock %}

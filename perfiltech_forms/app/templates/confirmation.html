@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Confirmação{% endblock %}
+{% block content %}
+{% if message %}
+<div class="alert alert-warning">{{ message }}</div>
+{% elif resposta %}
+<div class="card p-4">
+  <h4>Resposta enviada com sucesso!</h4>
+  <p><strong>Protocolo:</strong> {{ resposta.protocolo }}</p>
+  <p><strong>Solicitante:</strong> {{ resposta.solicitante }}</p>
+  <p><strong>Data:</strong> {{ resposta.data_resposta }}</p>
+  <ul>
+    {% for detalhe in resposta.detalhes %}
+    <li><strong>{{ detalhe.campo.label if detalhe.campo else 'Campo removido' }}:</strong> {{ detalhe.valor }}</li>
+    {% endfor %}
+  </ul>
+  <button class="btn btn-outline-primary" onclick="window.print()">Imprimir</button>
+  <a class="btn btn-primary" href="/admin/responses/{{ resposta.id }}/pdf" target="_blank">Gerar PDF</a>
+</div>
+{% endif %}
+{% endblock %}

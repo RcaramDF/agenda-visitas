@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Respostas{% endblock %}
+{% block content %}
+<h3>Respostas</h3>
+<a class="btn btn-outline-success mb-3" href="/admin/responses/csv/export">Exportar CSV</a>
+{% if resposta %}
+  <div class="card p-3 mb-3">
+    <h5>Resposta {{ resposta.protocolo }}</h5>
+    <p><strong>Solicitante:</strong> {{ resposta.solicitante }}</p>
+    <p><strong>Formulário:</strong> {{ resposta.formulario.nome }}</p>
+    <ul>
+      {% for detalhe in resposta.detalhes %}
+      <li><strong>{{ detalhe.campo.label if detalhe.campo else 'Campo removido' }}:</strong> {{ detalhe.valor }}</li>
+      {% endfor %}
+    </ul>
+    <a class="btn btn-primary" href="/admin/responses/{{ resposta.id }}/pdf">Exportar PDF</a>
+  </div>
+{% endif %}
+<table class="table table-bordered">
+  <thead><tr><th>ID</th><th>Protocolo</th><th>Formulário</th><th>Solicitante</th><th>Data</th><th>Ações</th></tr></thead>
+  <tbody>
+    {% for item in respostas %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td>{{ item.protocolo }}</td>
+      <td>{{ item.formulario.nome }}</td>
+      <td>{{ item.solicitante }}</td>
+      <td>{{ item.data_resposta }}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-primary" href="/admin/responses/{{ item.id }}">Ver</a>
+        <a class="btn btn-sm btn-outline-secondary" href="/admin/responses/{{ item.id }}/pdf">PDF</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
