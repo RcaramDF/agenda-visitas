@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Preencher Formulário{% endblock %}
+{% block content %}
+<h3>{{ formulario.nome }}</h3>
+<p>{{ formulario.descricao }}</p>
+{% if errors %}<div class="alert alert-danger"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  <div class="mb-3">
+    <label class="form-label">Solicitante *</label>
+    <input class="form-control" name="solicitante" required>
+  </div>
+  {% for campo in campos %}
+  <div class="mb-3">
+    <label class="form-label">{{ campo.label }} {% if campo.obrigatorio %}*{% endif %}</label>
+    {% if campo.tipo == 'texto_curto' %}
+      <input class="form-control" name="campo_{{ campo.id }}" {% if campo.obrigatorio %}required{% endif %}>
+    {% elif campo.tipo == 'texto_longo' %}
+      <textarea class="form-control" name="campo_{{ campo.id }}" {% if campo.obrigatorio %}required{% endif %}></textarea>
+    {% elif campo.tipo == 'numero' %}
+      <input type="number" class="form-control" name="campo_{{ campo.id }}" {% if campo.obrigatorio %}required{% endif %}>
+    {% elif campo.tipo == 'data' %}
+      <input type="date" class="form-control" name="campo_{{ campo.id }}" {% if campo.obrigatorio %}required{% endif %}>
+    {% elif campo.tipo == 'dropdown' %}
+      <select class="form-select" name="campo_{{ campo.id }}" {% if campo.obrigatorio %}required{% endif %}>
+        <option value="">Selecione</option>
+        {% for op in parse_options(campo.opcoes_json) %}
+          <option value="{{ op }}">{{ op }}</option>
+        {% endfor %}
+      </select>
+    {% elif campo.tipo == 'checkbox' %}
+      <input type="checkbox" class="form-check-input" value="marcado" name="campo_{{ campo.id }}">
+    {% elif campo.tipo == 'upload' %}
+      <input type="file" class="form-control" name="campo_{{ campo.id }}" {% if campo.obrigatorio %}required{% endif %}>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary">Enviar</button>
+</form>
+{% endblock %}
